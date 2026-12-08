@@ -21,13 +21,22 @@ EXCUSE = (
 
 OUTPUT_PATH = "/output/entry.txt"
 
+MAX_CHARS = 180
+
+
+def validate_excuse(text: str) -> str:
+    """Enforce the bounty contract: one non-empty line, at most
+    MAX_CHARS characters. The excuse text itself is never altered."""
+    line = text.strip()
+    if not 1 <= len(line) <= MAX_CHARS:
+        raise ValueError(f"excuse is {len(line)} chars, must be 1-{MAX_CHARS}")
+    if "\n" in line or "\r" in line:
+        raise ValueError("excuse must be a single line")
+    return line
+
 
 def main() -> None:
-    text = EXCUSE.strip()
-    if not 1 <= len(text) <= 180:
-        raise ValueError(f"excuse is {len(text)} chars, must be 1-180")
-    if "\n" in text or "\r" in text:
-        raise ValueError("excuse must be a single line")
+    text = validate_excuse(EXCUSE)
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
